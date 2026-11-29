@@ -1,0 +1,36 @@
+name: Quality
+
+# Nessun filtro `paths`: il job `checks` e' richiesto dal ruleset su `main`,
+# quindi deve partire su ogni PR, altrimenti resterebbe "Expected" per sempre.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Token in sola lettura anche se cambiassero i default di repo/org
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Profile README present
+        run: |
+          test -s profile/README.md || { echo "::error file=profile/README.md::README del profilo mancante o vuoto"; exit 1; }
+
+      - name: Markdown lint
+        # Versione esatta (cooldown di 7 giorni rispettato); Node e' gia' sul runner
+        run: npx --yes markdownlint-cli2@0.24.2 "**/*.md"
+
+      - name: Links (solo avviso)
+        # Link esterni: un sito momentaneamente giu' non deve bloccare il merge
+        run: bash .github/scripts/check-links.sh

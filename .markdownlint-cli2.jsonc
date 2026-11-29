@@ -1,0 +1,12 @@
+{
+  "config": {
+    // Righe lunghe ammesse: il README e' prosa
+    "MD013": false,
+    // La prima riga del profilo e' il badge, non un titolo
+    "MD041": false,
+    // Stile voluto del profilo: URL nudi (GitHub li rende cliccabili)
+    // e etichette in grassetto sopra ogni link
+    "MD034": false,
+    "MD036": false
+  }
+}
